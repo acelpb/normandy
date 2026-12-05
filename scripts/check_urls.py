@@ -15,13 +15,15 @@ LEGACY_URLS = [
     "/",
     "/404.html",
     "/about/",
-    "/eliza/",  # now a redirect to /
+    "/eliza/",  # now a redirect to / (redirects.json)
     "/feed.xml",
     "/sitemap.xml",
     "/posts/2015-03-05-Combining-apache-spark-and-ipython-notebook/",
     "/posts/2015-09-07-Setting-up-a-test-cluster/",
     "/posts/2015-09-26-Install-NixOS-on-So-You-Start-dedicated-server/",
     "/posts/2015-12-12-SteamOS-KODI/",
+    "/posts/2026-11-02-Four-years-in-the-basement/",  # now a redirect
+    "/posts/2026-11-02-Building-our-e-ink-family-calendar/",
 ]
 
 

@@ -35,8 +35,8 @@ Without `make`, run the same commands directly, e.g.
 ## Writing a post
 
 Add a Markdown file to `content/posts/`. **The file name is the URL**: the file
-`content/posts/2026-11-02-Four-years-in-the-basement.md` is published at
-`/posts/2026-11-02-Four-years-in-the-basement/`, with its capitalisation unchanged.
+`content/posts/2026-11-02-Building-our-e-ink-family-calendar.md` is published at
+`/posts/2026-11-02-Building-our-e-ink-family-calendar/`, with its capitalisation unchanged.
 
 Front matter is YAML:
 
@@ -70,8 +70,10 @@ theme/          fork of dev-random2 (see "Theme" below)
   static/css/   skeleton.css (layout), theme.css (look), pygments.css (code)
 plugins/
   yaml_frontmatter.py   reads the YAML (`---`) front matter used by the posts
+  redirects.py          HTML redirect pages for moved URLs (redirects.json)
 scripts/
   check_urls.py         guards the URLs indexed by search engines
+redirects.json  moved URLs, old path -> new path (also read by the server config)
 pelicanconf.py  dev settings (relative URLs)
 publishconf.py  production settings (https://acelpb.com, absolute URLs)
 ```
@@ -87,10 +89,40 @@ working:
 - `/feed.xml` (RSS, 20 latest posts) and `/sitemap.xml`
 - `/archives/` (new with the dev-random2 theme)
 - `/eliza/`: the Eliza chat bot was removed; this URL now redirects to `/`
-  (with `noindex` and a canonical link to the homepage)
+- `/posts/2026-11-02-Four-years-in-the-basement/`: the post was renamed; this
+  URL now redirects to `/posts/2026-11-02-Building-our-e-ink-family-calendar/`
 
 `make check` fails if any of these disappear. If you change URL settings in
 `pelicanconf.py`, run it before deploying.
+
+### Moved URLs
+
+`redirects.json` lists moved URLs, old path to new path, relative to the site
+root (`""` is the homepage):
+
+```json
+{
+  "posts/2026-11-02-Four-years-in-the-basement/": "posts/2026-11-02-Building-our-e-ink-family-calendar/"
+}
+```
+
+It feeds two redirects:
+
+- **HTML fallback (this repo):** `plugins/redirects.py` writes a page at each
+  old path in `dist/` (instant meta refresh, canonical link, `noindex`).
+  It goes live with `make publish`.
+- **Real 301 (server):** the acelpb NixOS config (`modules/normandy.nix` in
+  the `acelpb` repo) fetches this repo at a pinned commit, reads
+  `redirects.json` and adds a `301` for each old path to the acelpb.com
+  virtual host. nginx answers before the HTML page is reached.
+
+To rename a published post:
+
+1. Rename its file and add `"old/path/": "new/path/"` to `redirects.json`.
+2. `make publish` (HTML fallback live).
+3. Commit and push this repo.
+4. In `acelpb`, set the pinned `rev` in `modules/normandy.nix` to that commit
+   and deploy it (the 301s go live).
 
 ## Deploying
 
@@ -122,7 +154,7 @@ Changes from upstream:
 - Pelican 4 feed settings (`FEED_ALL_RSS`), Open Graph meta tags (link previews)
 - homepage shows the intro from `content/pages/index.md` above the posts
 - removed the IE8 shim, legacy Google Analytics snippet, Disqus and favicon links
-- added `notfound.html` (404), `sitemap.html` and `eliza.html` (redirect)
+- added `notfound.html` (404) and `sitemap.html`
 - heading permalink style at the end of `theme.css`
 
 To change code-highlighting colours, regenerate `pygments.css` with any

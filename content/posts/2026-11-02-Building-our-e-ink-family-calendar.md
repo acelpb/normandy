@@ -1,6 +1,6 @@
 ---
 layout:     Post
-title:      "Four Years in the Basement: Building Our E-Ink Family Calendar"
+title:      "Building Our E-Ink Family Calendar"
 subtitle:   "A giant e-paper screen, a Pi Zero, a battery board, and one Sunday afternoon with my 11-year-old."
 date:       2026-11-02 07:00:00
 author:     "Augustin Borsu"

@@ -6,6 +6,9 @@ URL layout mirrors the previous Phenomic site so links indexed by search
 engines keep working; `make check` verifies it (see scripts/check_urls.py).
 """
 
+import json
+from pathlib import Path
+
 AUTHOR = "Augustin Borsu"
 SITENAME = "ACELPB"
 SITEURL = ""
@@ -24,7 +27,14 @@ DEFAULT_DATE_FORMAT = "%a %b %d %Y"
 
 # Content front matter is YAML (`---` delimited), parsed by a local plugin.
 PLUGIN_PATHS = ["plugins"]
-PLUGINS = ["yaml_frontmatter"]
+PLUGINS = ["yaml_frontmatter", "redirects"]
+
+# Moved URLs, from redirects.json ({"old/path/": "new/path/"}). The same file
+# feeds both redirects:
+# - plugins/redirects.py writes an HTML redirect page at each old path;
+# - the acelpb NixOS config (modules/normandy.nix) reads it and sends a 301.
+# See README "Moved URLs".
+REDIRECTS = json.loads((Path(__file__).parent / "redirects.json").read_text())
 
 ARTICLE_PATHS = ["posts"]
 PAGE_PATHS = ["pages"]
@@ -39,15 +49,13 @@ ARTICLE_SAVE_AS = "posts/{slug}/index.html"
 PAGE_URL = "{slug}/"
 PAGE_SAVE_AS = "{slug}/index.html"
 
-# Generated pages: homepage, archives, 404, sitemap, and a redirect for the
-# retired /eliza/ page (the chat bot was removed in the Pelican migration).
-DIRECT_TEMPLATES = ["index", "archives", "notfound", "sitemap", "eliza"]
+# Generated pages: homepage, archives, 404, sitemap.
+DIRECT_TEMPLATES = ["index", "archives", "notfound", "sitemap"]
 INDEX_SAVE_AS = "index.html"
 ARCHIVES_SAVE_AS = "archives/index.html"
 ARCHIVES_URL = "archives/"
 NOTFOUND_SAVE_AS = "404.html"
 SITEMAP_SAVE_AS = "sitemap.xml"
-ELIZA_SAVE_AS = "eliza/index.html"
 DEFAULT_PAGINATION = False
 
 # Things Pelican generates by default that the old site never had.

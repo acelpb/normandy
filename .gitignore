@@ -5,3 +5,6 @@ __pycache__
 
 # pelican build
 dist
+
+# macOS
+.DS_Store

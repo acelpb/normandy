@@ -8,8 +8,8 @@ author:     "Augustin Borsu"
 TL/DR: Apps and Collabora go native | seed, sync, switch | a paranoid review | why the IP stays dynamic.
 
 
-In [Chapter 1]({filename}2026-12-06-Self-Hosting-in-my-basement-CH1.md) we ensured a secure foundation. Second step bringing back my data.
-The goal of the week-end was to transfer nextcloud running on OVH to the NAS. 
+In [Chapter 1]({filename}2026-12-06-Self-Hosting-in-my-basement-CH1.md) we ensured a secure foundation. Second step: bringing back my data.
+The goal of the weekend was to move Nextcloud from OVH to the NAS.
 
 ![Nextcloud's Files app in dark mode, showing a Documents folder whose subfolders are named with emojis](../../assets/self-hosting-ch2/nextcloud-files.png)
 
@@ -45,7 +45,7 @@ services.nextcloud = {
 
 NixOS takes care of the rest: PHP and its extensions, nginx, PostgreSQL, the background jobs, file permissions.
 The equivalent Ansible playbook has to spell out each of those steps: install PHP and a dozen extensions, configure nginx and PHP-FPM, create the database and its user, download and unpack the Nextcloud archive, fix file ownership, run the installer, set the trusted domains, and add a cron job for background tasks.
-That is easily a few hundred lines of YAML. Remember also that for every update, every change that will come, just removing the line does not remove what it did.
+That is easily a few hundred lines of YAML.
 
 
 ## Two big changes compared to my previous setup
@@ -81,11 +81,9 @@ services.nextcloud = {
 
 Most apps are already packaged in nixpkgs and just need to be listed. The few that aren't need a URL and a hash, which is tedious to write by hand. With AI writing those entries for me, declaring every app, and keeping them up to date, became much easier.
 
-<!-- REVIEW (remove before publishing): Fine as is. If you want to be complete: pinned by hash means it can't change silently, but the shopping list app is still third-party code running with access to everyone's files. Pinning is integrity, not trust. -->
-
 ### 2. Collabora runs as a native service
 
-[Collabora Online](https://www.collaboraonline.com/) is the office suite behind Nextcloud's document editing: it's what opens a `.docx` or `.odt` in the browser (just like Sharepoint).
+[Collabora Online](https://www.collaboraonline.com/) is the office suite behind Nextcloud's document editing: it's what opens a `.docx` or `.odt` in the browser (like Office for the web does for SharePoint).
 When I first set up the VPS, NixOS had no module for it, so I ran the official Docker image:
 
 ```nix
@@ -123,7 +121,7 @@ As they say: *never touch a working system!*
 ## Migrating the Data
 
 Once I was satisfied that the NAS was up and running, it was time to transfer the data, the database, and point the domain name to the NAS.
-For my ~20 users and 300 GB of photos and documents, the update was supposed to be seamless, the same apps, the same accounts, the same files, and without anyone in the family having to reconnect their devices.
+For my ~20 users and 300 GB of photos and documents, the move was supposed to be seamless: the same apps, the same accounts, the same files, and without anyone in the family having to reconnect their devices.
 
 
 ### Don't copy what you already have
@@ -145,10 +143,6 @@ So the final runbook was:
 Not even an hour on Sunday morning, and everything was back up and running.
 
 
-
-
-
-
 ## Hardening it all
 
 Everything worked. Before calling it done, I asked Claude to review the changes, with my starfish prompt (any resemblance to a colleague is purely facetious): *"You are a professionally paranoid security architect. Inspect everything, challenge everything, and make sure that every attack vector, no matter how unlikely, is assessed."*
@@ -162,7 +156,7 @@ It found real problems, almost all of them in Collabora, and almost all of them 
 
 **Documents could reach into my home network.** A document can pull data from other servers: a `=WEBSERVICE()` formula, a linked image, a reference to a cell in another file. Collabora's default list of allowed servers includes localhost and every private network range, so anyone editing a document could make the NAS fetch from Grafana, the DNS blocker's controls, or any device on my LAN. The list now holds a single name that never resolves, and a firewall rule only lets Collabora open connections to nginx on the NAS itself.
 
-**Collabora had no sandbox.** `systemd-analyze security` rated it 9.2 out of 10, "UNSAFE", for the service that parses documents from the internet. It now gets the usual systemd restrictions: a read-only system, no access to home folders, no new privileges, and the network limited to loopback. That brings it down to 6.0, "MEDIUM". It can't go much lower: Collabora builds its own jail for every document and needs some of the same kernel features to do it, so those stay allowed.
+**Collabora had no sandbox.** `systemd-analyze security` rated it 9.2 out of 10, "UNSAFE", and this is the service that parses documents from the internet. It now gets the usual systemd restrictions: a read-only system, no access to home folders, no new privileges, and the network limited to loopback. That brings it down to 6.0, "MEDIUM". It can't go much lower: Collabora builds its own jail for every document and needs some of the same kernel features to do it, so those stay allowed.
 
 ### Partly fixed
 
@@ -192,8 +186,8 @@ Hopefully I won't get hacked.
 
 ## What's next
 
-**Chapter 3: DNS that stays put.** Everything works fine, but one of the caveats of running on a domestic internet connection from Proximus is the dynamic IP. If I'm really desperate: 
- 
+**Chapter 3: DNS that stays put.** Everything works fine, but one of the caveats of running on a domestic internet connection from Proximus is the dynamic IP. If I'm really desperate:
+
 ![Proximus price list: Fixed IP Option, €36.30 per month](../../assets/fixed_ip.png)
 
 36,3€/month would destroy my business case. Remember, I'm trying to get rid of 44,13€ per month. I'm not counting my internet connection, since I pay for it either way, but a fixed IP would change a 14-month payback to 79 months. Almost seven years. Not quite a steal anymore.
